@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wichtel-Auslosung</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-glow: #172554;
+      --card: #111827;
+      --card-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #e11d48;
+      --accent-hover: #be123c;
+      --gold: #fbbf24;
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(225, 29, 72, 0.16), transparent 45%),
+        radial-gradient(circle at 80% 10%, rgba(16, 185, 129, 0.14), transparent 40%),
+        radial-gradient(circle at top, var(--bg-glow), var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .badge-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fde68a;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+      line-height: 1.45;
+    }
+
+    .panel {
+      background: rgba(17, 24, 39, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 7px;
+      color: #e2e8f0;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    .code-input {
+      padding-right: 46px !important;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .code-input::placeholder {
+      text-transform: none;
+      letter-spacing: normal;
+      font-weight: 400;
+    }
+
+    .toggle-vis {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 6px 8px;
+      border-radius: 8px;
+    }
+
+    .toggle-vis:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .hint {
+      margin-top: 7px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, background-color 0.2s, opacity 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #be123c);
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(225, 29, 72, 0.3);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #f43f5e, var(--accent-hover));
+    }
+
+    .btn-reveal {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #032219;
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-reveal:hover:not(:disabled) {
+      background: linear-gradient(135deg, #34d399, #10b981);
+    }
+
+    .btn-secondary {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #293548;
+    }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      line-height: 1.4;
+    }
+
+    .feedback.error {
+      color: #fecaca;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .feedback.warning {
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .user-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .user-greeting {
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+
+    .status-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.14);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      white-space: nowrap;
+    }
+
+    .status-pill.done {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    /* 3D Wichtel-Karte */
+    .card-stage {
+      perspective: 1200px;
+      width: 100%;
+      max-width: 340px;
+      margin: 0 auto;
+    }
+
+    .flip-card {
+      width: 100%;
+      height: 230px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .flip-card.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card.shuffling {
+      animation: cardWobble 0.32s ease-in-out infinite alternate;
+    }
+
+    @keyframes cardWobble {
+      from { transform: rotate(-1.5deg) scale(1.01); }
+      to { transform: rotate(1.5deg) scale(1.025); }
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .card-front {
+      background:
+        radial-gradient(circle at top right, rgba(251, 191, 36, 0.18), transparent 50%),
+        linear-gradient(145deg, #881337, #4c0519 65%, #1e1b4b);
+      border: 2px solid rgba(251, 191, 36, 0.45);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-front::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border-radius: 12px;
+      border: 1px dashed rgba(253, 230, 138, 0.3);
+      pointer-events: none;
+    }
+
+    .card-icon {
+      font-size: 2.8rem;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
+    }
+
+    .card-front-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #fef3c7;
+      margin-bottom: 6px;
+    }
+
+    .card-front-sub {
+      font-size: 0.9rem;
+      color: rgba(254, 243, 199, 0.82);
+      min-height: 1.4em;
+    }
+
+    .shuffle-name {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: 0.02em;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      background:
+        radial-gradient(circle at top, rgba(16, 185, 129, 0.24), transparent 58%),
+        linear-gradient(155deg, #0f172a, #1e293b);
+      border: 2px solid rgba(52, 211, 153, 0.65);
+      box-shadow: 0 18px 40px rgba(16, 185, 129, 0.22);
+    }
+
+    .card-back::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      pointer-events: none;
+    }
+
+    .partner-label {
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #a7f3d0;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .partner-name {
+      font-size: 2.35rem;
+      font-weight: 900;
+      color: var(--emerald-bright);
+      letter-spacing: -0.02em;
+      text-shadow: 0 4px 20px rgba(16, 185, 129, 0.35);
+      margin: 2px 0 10px;
+    }
+
+    .partner-secret {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .footer-meta {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .flip-card { transition: none; }
+      .flip-card.shuffling { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="container">
+    <div class="header">
+      <div class="badge-top">🎄 Geheime Wichtel-Runde</div>
+      <h1>🎁 Wichtel-Auslosung</h1>
+      <p class="subtitle">Melde dich mit deinem Namen und persönlichen Code an, um deinen Wichtelpartner aufzudecken.</p>
+    </div>
+
+    <!-- LOGIN VIEW -->
+    <section id="loginView" class="panel">
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="nameInput">Dein Name</label>
+          <input
+            id="nameInput"
+            type="text"
+            autocomplete="off"
+            autocapitalize="words"
+            spellcheck="false"
+            placeholder="z. B. Tobi"
+            required
+          />
+          <div class="hint">
+            Erlaubte Teilnehmer: Tobi, Laurenz, Jan, Jörn, Jana, Jordi, Joline, Emil, Mathis
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="codeInput">Deine persönliche PIN (4-stellige Zahl)</label>
+          <div class="input-wrap">
+            <input
+              id="codeInput"
+              class="code-input"
+              type="password"
+              inputmode="numeric"
+              maxlength="8"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="z. B. 4829"
+              required
+            />
+            <button
+              type="button"
+              id="toggleCodeBtn"
+              class="toggle-vis"
+              aria-label="PIN anzeigen oder verbergen"
+              title="PIN anzeigen / verbergen"
+            >👁</button>
+          </div>
+        </div>
+
+        <button id="loginBtn" type="submit" class="btn btn-primary">
+          Einloggen
+        </button>
+
+        <div id="loginFeedback" class="feedback hidden" role="alert"></div>
+      </form>
+    </section>
+
+    <!-- REVEAL VIEW -->
+    <section id="revealView" class="panel hidden">
+      <div class="user-bar">
+        <div class="user-greeting">Hallo <span id="loggedInUser"></span>! 👋</div>
+        <div id="drawStatusPill" class="status-pill">Bereit zur Ziehung</div>
+      </div>
+
+      <div class="card-stage">
+        <div
+          id="wichtelCard"
+          class="flip-card"
+          role="button"
+          tabindex="0"
+          aria-label="Wichtelkarte aufdecken oder verdecken"
+        >
+          <div class="card-face card-front">
+            <div class="card-icon">🎁</div>
+            <div class="card-front-title">Deine geheime Wichtelkarte</div>
+            <div id="cardFrontSub" class="card-front-sub">
+              Tippe auf die Karte oder drücke unten auf „Karte aufdecken“
+            </div>
+          </div>
+
+          <div class="card-face card-back">
+            <div class="partner-label">Du beschenkst</div>
+            <div id="partnerName" class="partner-name"></div>
+            <div class="partner-secret">Pssst – niemandem verraten! 🤫</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-stack">
+        <button id="revealBtn" type="button" class="btn btn-reveal">
+          ✨ Karte aufdecken &amp; Wichtel ziehen
+        </button>
+        <button id="logoutBtn" type="button" class="btn btn-secondary">
+          Ausloggen &amp; schließen
+        </button>
+      </div>
+    </section>
+
+    <div class="footer-meta" id="footerMeta"></div>
+  </div>
+
+  <script src="wichtel-core.js"></script>
+  <script src="draw-data.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const core = window.WichtelCore;
+      const drawData = window.WICHTEL_DATA;
+
+      const loginView = document.getElementById("loginView");
+      const revealView = document.getElementById("revealView");
+      const loginForm = document.getElementById("loginForm");
+      const nameInput = document.getElementById("nameInput");
+      const codeInput = document.getElementById("codeInput");
+      const toggleCodeBtn = document.getElementById("toggleCodeBtn");
+      const loginBtn = document.getElementById("loginBtn");
+      const loginFeedback = document.getElementById("loginFeedback");
+
+      const loggedInUser = document.getElementById("loggedInUser");
+      const drawStatusPill = document.getElementById("drawStatusPill");
+      const wichtelCard = document.getElementById("wichtelCard");
+      const cardFrontSub = document.getElementById("cardFrontSub");
+      const partnerNameEl = document.getElementById("partnerName");
+      const revealBtn = document.getElementById("revealBtn");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const footerMeta = document.getElementById("footerMeta");
+
+      // Sensible Daten bleiben nur in dieser Closure-Session
+      let sessionGiver = null;
+      let sessionPartner = null;
+      let hasDrawnOnce = false;
+      let isRevealed = false;
+      let isAnimating = false;
+
+      function hasValidRoundData() {
+        return Boolean(
+          drawData &&
+          drawData.entries &&
+          Object.keys(drawData.entries).length === core.PARTICIPANTS.length
+        );
+      }
+
+      function showLoginFeedback(message, type) {
+        loginFeedback.textContent = message;
+        loginFeedback.className = "feedback " + (type || "error");
+        loginFeedback.classList.remove("hidden");
+      }
+
+      function hideLoginFeedback() {
+        loginFeedback.classList.add("hidden");
+        loginFeedback.textContent = "";
+      }
+
+      if (!hasValidRoundData()) {
+        showLoginFeedback(
+          "Es wurde noch keine Auslosung hinterlegt. Bitte erstelle zuerst über setup.html die Datei draw-data.js.",
+          "warning"
+        );
+      } else if (drawData.roundId) {
+        footerMeta.textContent = "Runden-ID: " + drawData.roundId + " · Verschlüsselte Einzelauslosung";
+      }
+
+      toggleCodeBtn.addEventListener("click", function () {
+        const isPassword = codeInput.type === "password";
+        codeInput.type = isPassword ? "text" : "password";
+        toggleCodeBtn.textContent = isPassword ? "🙈" : "👁";
+      });
+
+      loginForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        hideLoginFeedback();
+
+        if (!hasValidRoundData()) {
+          showLoginFeedback(
+            "Noch keine Auslosung geladen. Bitte zuerst draw-data.js erzeugen.",
+            "warning"
+          );
+          return;
+        }
+
+        const rawName = nameInput.value;
+        const rawCode = codeInput.value;
+
+        if (!rawName.trim()) {
+          showLoginFeedback("Bitte gib zuerst deinen Namen ein.", "error");
+          nameInput.focus();
+          return;
+        }
+
+        const canonicalName = core.resolveParticipant(rawName);
+        if (!canonicalName) {
+          showLoginFeedback(
+            "Dieser Name steht nicht auf der erlaubten Teilnehmerliste.",
+            "error"
+          );
+          nameInput.focus();
+          return;
+        }
+
+        const normalizedCode = core.normalizeCode(rawCode);
+        if (!/^\d{4}$/.test(normalizedCode)) {
+          showLoginFeedback(
+            "Bitte gib deine 4-stellige Zahlen-PIN ein.",
+            "error"
+          );
+          codeInput.focus();
+          return;
+        }
+
+        const entry = drawData.entries[core.normalizeKey(canonicalName)];
+        if (!entry) {
+          showLoginFeedback("Kein passender Eintrag für diesen Namen gefunden.", "error");
+          return;
+        }
+
+        loginBtn.disabled = true;
+        loginBtn.textContent = "Prüfe Zugang...";
+
+        try {
+          const partner = await core.decryptEntry(canonicalName, normalizedCode, entry);
+          sessionGiver = canonicalName;
+          sessionPartner = partner;
+          hasDrawnOnce = false;
+          isRevealed = false;
+          isAnimating = false;
+
+          loggedInUser.textContent = canonicalName;
+          drawStatusPill.textContent = "Bereit zur Ziehung";
+          drawStatusPill.classList.remove("done");
+          cardFrontSub.textContent = "Tippe auf die Karte oder drücke unten auf „Karte aufdecken“";
+          cardFrontSub.classList.remove("shuffle-name");
+          partnerNameEl.textContent = "";
+          wichtelCard.classList.remove("flipped", "shuffling");
+          revealBtn.textContent = "✨ Karte aufdecken & Wichtel ziehen";
+          revealBtn.disabled = false;
+
+          codeInput.value = "";
+          loginView.classList.add("hidden");
+          revealView.classList.remove("hidden");
+        } catch (err) {
+          showLoginFeedback(
+            "Name oder persönlicher Code ist falsch. Bitte überprüfe deine Eingabe.",
+            "error"
+          );
+        } finally {
+          loginBtn.disabled = false;
+          loginBtn.textContent = "Einloggen";
+        }
+      });
+
+      function launchConfetti() {
+        const canvas = document.getElementById("confettiCanvas");
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const colors = ["#10b981", "#fbbf24", "#e11d48", "#38bdf8", "#a7f3d0"];
+        const pieces = Array.from({ length: 65 }, function () {
+          return {
+            x: canvas.width * (0.25 + Math.random() * 0.5),
+            y: canvas.height * 0.42,
+            vx: (Math.random() - 0.5) * 11,
+            vy: -Math.random() * 10 - 3,
+            size: 5 + Math.random() * 6,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 0.25,
+            life: 0
+          };
+        });
+
+        let frameId = null;
+        function tick() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          let alive = 0;
+          for (const p of pieces) {
+            p.life += 1;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.34;
+            p.rot += p.vr;
+            const alpha = Math.max(0, 1 - p.life / 85);
+            if (alpha > 0) {
+              alive++;
+              ctx.save();
+              ctx.globalAlpha = alpha;
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+              ctx.restore();
+            }
+          }
+          if (alive > 0) {
+            frameId = requestAnimationFrame(tick);
+          } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            cancelAnimationFrame(frameId);
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      function revealWithSuspense() {
+        if (!sessionPartner || isAnimating) return;
+
+        if (isRevealed) {
+          isRevealed = false;
+          wichtelCard.classList.remove("flipped");
+          revealBtn.textContent = "👁 Karte erneut aufdecken";
+          // Nach kurzer Flip-Dauer Name aus dem DOM entfernen
+          setTimeout(function () {
+            if (!isRevealed) partnerNameEl.textContent = "";
+          }, 420);
+          return;
+        }
+
+        if (hasDrawnOnce) {
+          partnerNameEl.textContent = sessionPartner;
+          isRevealed = true;
+          wichtelCard.classList.add("flipped");
+          revealBtn.textContent = "🙈 Karte wieder verdecken";
+          return;
+        }
+
+        // Erste Ziehung: kurze, spannende Zufalls-Animation
+        isAnimating = true;
+        revealBtn.disabled = true;
+        revealBtn.textContent = "🎲 Dein Wichtel wird gezogen...";
+        wichtelCard.classList.add("shuffling");
+        cardFrontSub.classList.add("shuffle-name");
+
+        const candidates = core.PARTICIPANTS.filter(function (n) {
+          return !core.isForbiddenPair(sessionGiver, n);
+        });
+
+        let step = 0;
+        const totalSteps = 14;
+        const interval = setInterval(function () {
+          step++;
+          const randomCandidate = candidates[step % candidates.length];
+          cardFrontSub.textContent = randomCandidate;
+
+          if (step >= totalSteps) {
+            clearInterval(interval);
+            wichtelCard.classList.remove("shuffling");
+            cardFrontSub.classList.remove("shuffle-name");
+            cardFrontSub.textContent = "Tippe auf die Karte, um sie wieder aufzudecken";
+
+            partnerNameEl.textContent = sessionPartner;
+            hasDrawnOnce = true;
+            isRevealed = true;
+            isAnimating = false;
+
+            wichtelCard.classList.add("flipped");
+            drawStatusPill.textContent = "Gezogen ✓";
+            drawStatusPill.classList.add("done");
+            revealBtn.disabled = false;
+            revealBtn.textContent = "🙈 Karte wieder verdecken";
+            launchConfetti();
+          }
+        }, 95);
+      }
+
+      revealBtn.addEventListener("click", revealWithSuspense);
+      wichtelCard.addEventListener("click", revealWithSuspense);
+      wichtelCard.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          revealWithSuspense();
+        }
+      });
+
+      logoutBtn.addEventListener("click", function () {
+        sessionGiver = null;
+        sessionPartner = null;
+        hasDrawnOnce = false;
+        isRevealed = false;
+        isAnimating = false;
+
+        partnerNameEl.textContent = "";
+        wichtelCard.classList.remove("flipped", "shuffling");
+        nameInput.value = "";
+        codeInput.value = "";
+        hideLoginFeedback();
+
+        revealView.classList.add("hidden");
+        loginView.classList.remove("hidden");
+        nameInput.focus();
+      });
+    })();
+  </script>
+</body>
+</html>

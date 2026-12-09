@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wichtel-Setup (Ohne Spoiler)</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #e11d48;
+      --emerald: #10b981;
+      --gold: #fbbf24;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #172554, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 16px 48px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.9rem;
+    }
+
+    .subtitle {
+      margin: 0 0 22px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .panel {
+      background: rgba(17, 24, 39, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .rules-list {
+      margin: 0 0 18px;
+      padding-left: 20px;
+      color: #cbd5e1;
+      line-height: 1.6;
+      font-size: 0.95rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: #e2e8f0;
+    }
+
+    input[type="url"] {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.95rem;
+      margin-bottom: 16px;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 12px 18px;
+      border: none;
+      border-radius: 11px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #be123c);
+      color: #fff;
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #032219;
+    }
+
+    .btn-secondary {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-small {
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      border-radius: 9px;
+    }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-top: 14px;
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .alert-info {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #a7f3d0;
+    }
+
+    .alert-warn {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+    }
+
+    .alert-error {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fecaca;
+    }
+
+    .cred-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .cred-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .cred-card.copied {
+      border-color: rgba(16, 185, 129, 0.55);
+    }
+
+    .cred-name {
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 3px;
+    }
+
+    .cred-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.05rem;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🛠 Wichtel-Auslosung erstellen (Ohne Spoiler)</h1>
+    <p class="subtitle">
+      Dieses Tool lost einmalig für alle 9 Teilnehmer aus und verschlüsselt jedes Paar sofort im Browser.
+      <strong>Du siehst selbst zu keinem Zeitpunkt, wer wen gezogen hat!</strong>
+    </p>
+
+    <section class="panel">
+      <ul class="rules-list">
+        <li><strong>Teilnehmer (9):</strong> Tobi, Laurenz, Jan, Jörn, Jana, Jordi, Joline, Emil, Mathis</li>
+        <li><strong>Garantie:</strong> Jeder wird genau 1× gezogen, niemand zieht sich selbst.</li>
+        <li><strong>Ausschlussregel:</strong> Emil und Joline können sich gegenseitig nicht ziehen.</li>
+      </ul>
+
+      <label for="pageUrlInput">Optional: URL eurer GitHub-Pages-Seite (wird in die Kopier-Nachricht eingefügt)</label>
+      <input
+        id="pageUrlInput"
+        type="url"
+        placeholder="https://dein-name.github.io/wichteln/"
+      />
+
+      <div class="row">
+        <button id="generateBtn" type="button" class="btn btn-primary">
+          🎲 Neue verschlüsselte Auslosung erzeugen
+        </button>
+      </div>
+
+      <div id="setupAlert" class="hidden"></div>
+    </section>
+
+    <section id="resultSection" class="panel hidden">
+      <h2 style="margin: 0 0 8px; font-size: 1.25rem;">1. Datei <code>draw-data.js</code> speichern &amp; auf GitHub hochladen</h2>
+      <p class="subtitle" style="margin-bottom: 14px;">
+        Lade <code>draw-data.js</code> herunter und ersetze damit die bestehende <code>draw-data.js</code> im Wichteln-Ordner (danach auf GitHub pushen).
+        <br />Runden-ID: <strong id="roundIdDisplay"></strong>
+      </p>
+
+      <div class="row">
+        <button id="downloadBtn" type="button" class="btn btn-emerald">
+          ⬇ draw-data.js herunterladen
+        </button>
+        <button id="copyScriptBtn" type="button" class="btn btn-secondary">
+          📋 Datei-Inhalt kopieren
+        </button>
+      </div>
+
+      <div class="alert alert-warn" style="margin-top: 16px;">
+        <strong>Wichtig:</strong> Wenn du später erneut auf „Neue verschlüsselte Auslosung erzeugen“ klickst, werden die alten Codes ungültig. Speichere zuerst <code>draw-data.js</code> und verschicke dann genau die unten angezeigten Codes.
+      </div>
+
+      <h2 style="margin: 22px 0 6px; font-size: 1.25rem;">2. Persönliche 4-stellige PINs privat verschicken</h2>
+      <p class="subtitle" style="margin-bottom: 8px;">
+        Schicke jeder Person nur ihren eigenen Namen + 4-stellige PIN (z. B. per WhatsApp). Niemand kann sich als jemand anderes einloggen.
+      </p>
+
+      <div id="credGrid" class="cred-grid"></div>
+    </section>
+  </div>
+
+  <script src="wichtel-core.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const core = window.WichtelCore;
+      const generateBtn = document.getElementById("generateBtn");
+      const pageUrlInput = document.getElementById("pageUrlInput");
+      const setupAlert = document.getElementById("setupAlert");
+      const resultSection = document.getElementById("resultSection");
+      const roundIdDisplay = document.getElementById("roundIdDisplay");
+      const downloadBtn = document.getElementById("downloadBtn");
+      const copyScriptBtn = document.getElementById("copyScriptBtn");
+      const credGrid = document.getElementById("credGrid");
+
+      let latestScript = "";
+
+      if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+        pageUrlInput.value = window.location.href.replace(/setup\.html(\?.*)?(#.*)?$/i, "");
+      }
+
+      function showAlert(msg, kind) {
+        setupAlert.className = "alert " + kind;
+        setupAlert.textContent = msg;
+        setupAlert.classList.remove("hidden");
+      }
+
+      if (!window.crypto || !window.crypto.subtle) {
+        showAlert(
+          "Hinweis: WebCrypto ist beim direkten Öffnen als lokale Datei in diesem Browser evtl. eingeschränkt. Öffne setup.html am besten über deine GitHub-Pages-URL (https://...) oder einen lokalen Server.",
+          "alert-error"
+        );
+      }
+
+      async function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      generateBtn.addEventListener("click", async function () {
+        if (latestScript && !window.confirm("Wirklich eine komplett neue Auslosung erzeugen? Bisherige Codes passen dann nicht mehr zur neuen Datei.")) {
+          return;
+        }
+
+        generateBtn.disabled = true;
+        generateBtn.textContent = "🔐 Lose geheim aus & verschlüssele...";
+
+        try {
+          const result = await core.generateRoundBundle();
+          latestScript = result.drawDataScript;
+          roundIdDisplay.textContent = result.bundle.roundId;
+
+          credGrid.innerHTML = "";
+          for (const cred of result.credentials) {
+            const card = document.createElement("div");
+            card.className = "cred-card";
+
+            const info = document.createElement("div");
+            const nameEl = document.createElement("div");
+            nameEl.className = "cred-name";
+            nameEl.textContent = cred.name;
+
+            const codeEl = document.createElement("div");
+            codeEl.className = "cred-code";
+            codeEl.textContent = cred.formattedCode;
+
+            info.appendChild(nameEl);
+            info.appendChild(codeEl);
+
+            const copyBtn = document.createElement("button");
+            copyBtn.type = "button";
+            copyBtn.className = "btn btn-secondary btn-small";
+            copyBtn.textContent = "Text kopieren";
+            copyBtn.addEventListener("click", async function () {
+              const url = pageUrlInput.value.trim();
+              const lines = [
+                "🎁 Wichtel-Auslosung",
+                url ? "Link: " + url : null,
+                "Name: " + cred.name,
+                "Deine persönliche PIN: " + cred.formattedCode,
+                "(PIN bitte geheim halten!)"
+              ].filter(Boolean);
+
+              await copyText(lines.join("\n"));
+              card.classList.add("copied");
+              copyBtn.textContent = "✓ Kopiert";
+            });
+
+            card.appendChild(info);
+            card.appendChild(copyBtn);
+            credGrid.appendChild(card);
+          }
+
+          resultSection.classList.remove("hidden");
+          showAlert(
+            "Auslosung erfolgreich erzeugt und verschlüsselt! Niemand (auch du nicht) kann die Paare vorab einsehen.",
+            "alert-info"
+          );
+        } catch (err) {
+          showAlert("Fehler beim Erzeugen der Auslosung: " + err.message, "alert-error");
+        } finally {
+          generateBtn.disabled = false;
+          generateBtn.textContent = "🎲 Neue verschlüsselte Auslosung erzeugen";
+        }
+      });
+
+      downloadBtn.addEventListener("click", function () {
+        if (!latestScript) return;
+        const blob = new Blob([latestScript], { type: "application/javascript;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "draw-data.js";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      copyScriptBtn.addEventListener("click", async function () {
+        if (!latestScript) return;
+        await copyText(latestScript);
+        const old = copyScriptBtn.textContent;
+        copyScriptBtn.textContent = "✓ Inhalt kopiert";
+        setTimeout(function () {
+          copyScriptBtn.textContent = old;
+        }, 1800);
+      });
+    })();
+  </script>
+</body>
+</html>
